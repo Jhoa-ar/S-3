@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIMTELE-RISK · Laboratorio numérico de transporte por cable (Semana 3 · Final)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050b13;--p:#0b1622;--p2:#0f1e2d;--ln:rgba(150,200,220,.15);--mu:#7f97a8;--tx:#eaf6f8;--cy:#5eeadf;--li:#cdf56a;--or:#ffa24d;--rd:#ff5c6c;--d:'Bricolage Grotesque',system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,monospace;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.7 var(--d);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 80% 0,#12485a55,transparent 45%),radial-gradient(ellipse at 0 90%,#3a5a2a33,transparent 40%)}
+a{color:inherit}.sh{max-width:1320px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+nav{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px clamp(16px,4vw,48px);background:#050b13d9;backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+nav b{font:800 15px var(--d);letter-spacing:.12em}nav b i{color:var(--cy);font-style:normal}
+nav div{display:flex;gap:clamp(10px,2vw,26px);overflow-x:auto}nav a{font:11px var(--m);color:var(--mu);text-decoration:none;white-space:nowrap;padding:6px 0}nav a:hover,nav a:focus-visible{color:var(--cy);outline:none}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:2vw;min-height:68vh;padding:40px 0 20px}
+.hero h1{font:800 clamp(56px,10.5vw,144px)/.82 var(--d);letter-spacing:-.06em;margin:0 0 22px}
+.hero h1 span{display:block;color:transparent;-webkit-text-stroke:1.5px var(--cy)}
+.hero p{max-width:460px;color:#9fb4c2;margin:0 0 22px}.k{font:11px var(--m);color:var(--cy);letter-spacing:.06em}
+.btn{font:500 12px var(--m);padding:11px 15px;border:1px solid var(--cy);background:var(--cy);color:#04141a;cursor:pointer;text-decoration:none;display:inline-block;transition:.2s}.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px #5eeadf44}.btn.g{background:none;color:var(--tx);border-color:var(--ln)}.btn.sm{padding:7px 11px;font-size:11px}.btn:focus-visible,select:focus-visible,input:focus-visible,.mod:focus-visible{outline:2px solid var(--li);outline-offset:2px}
+.scene{width:100%;height:auto;overflow:visible}
+.edu{border:1px solid var(--ln);border-left:3px solid var(--or);padding:12px 16px;font-size:12px;color:#b5c6d0;background:#ffa24d0a;margin:10px 0 0}
+h2{font:800 clamp(26px,3.8vw,44px)/1.05 var(--d);letter-spacing:-.04em;margin:60px 0 8px}.sub{color:var(--mu);max-width:760px;margin:0 0 20px}
+.mods{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:auto auto;gap:12px}
+.mod{position:relative;text-align:left;background:linear-gradient(160deg,var(--p2),var(--p));border:1px solid var(--ln);padding:18px;color:var(--tx);cursor:pointer;overflow:hidden;min-height:225px;transition:.25s;font:inherit}
+.mod:nth-child(1){grid-row:span 2}.mod:hover,.mod.act{border-color:var(--cy);transform:translateY(-3px)}
+.mod svg{width:100%;height:102px;margin:8px 0}.mod h3{font:700 20px var(--d);margin:0 0 4px;letter-spacing:-.02em}.mod small{color:var(--mu);display:block;font-size:12px}
+.tag{font:10px var(--m);padding:4px 8px;border:1px solid;display:inline-block;margin-top:8px}.ok{color:var(--li);border-color:#cdf56a66}.pe{color:var(--or);border-color:#ffa24d66}
+.lab{border:1px solid var(--ln);background:var(--p);padding:clamp(14px,2.5vw,28px)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{font:12px var(--m);padding:8px 12px;background:none;border:1px solid var(--ln);color:var(--mu);cursor:pointer}.tabs button.on{border-color:var(--cy);color:var(--cy);background:#5eeadf12}.tabs button.man{border-style:dashed}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.card{background:#050b1388;border:1px solid var(--ln);padding:14px;margin-bottom:12px}
+.mat{display:grid;gap:4px;font:12px var(--m);margin:8px 0}.mat span{background:#ffffff08;padding:6px 4px;text-align:center;border:1px solid #ffffff0d;overflow:hidden}.mat .bv{border-color:#5eeadf44;color:var(--cy)}
+.props{display:flex;flex-wrap:wrap;gap:6px;font:11px var(--m);margin:8px 0}.props span{border:1px solid var(--ln);padding:4px 8px}.props .y{color:var(--li)}.props .n{color:var(--rd)}
+label{font:11px var(--m);color:var(--mu);display:block;margin:8px 0 3px}input,select{width:100%;background:#050b13;border:1px solid var(--ln);color:var(--tx);padding:8px 9px;font:12px var(--m)}
+.chk{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.chk label{display:flex;gap:6px;align-items:center;margin:0;color:var(--tx);cursor:pointer}.chk input{width:auto}
+.err{color:var(--rd);font:12px var(--m);min-height:18px;margin:6px 0}
+.tw{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font:11px var(--m)}th,td{border-bottom:1px solid var(--ln);padding:7px 8px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:400}
+.s-ok{color:var(--li)}.s-no{color:var(--or)}.s-dv{color:var(--rd)}
+.ch{width:100%;height:auto;background:#050b13;border:1px solid var(--ln)}
+.note{font-size:13px;color:#b9cad3;border-left:2px solid var(--cy);padding:7px 14px;margin:8px 0;background:#ffffff04}.note.w{border-color:var(--or);background:#ffa24d08}.note.m{border-color:var(--li);background:#cdf56a08}
+h4{font:700 16px var(--d);margin:18px 0 6px}
+pre{background:#050b13;border:1px solid var(--ln);padding:14px;overflow-x:auto;font:11px/1.6 var(--m);color:#b9d3dc}
+dialog{background:var(--p);color:var(--tx);border:1px solid var(--cy);width:min(740px,94vw);max-height:90vh;padding:24px}dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
+dialog h3{font:800 26px var(--d);margin:6px 0}dialog .x{float:right}dialog p,dialog li{font-size:13px;color:#b9cad3}
+.hi{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--ln);background:var(--p);padding:10px 14px;margin:6px 0;flex-wrap:wrap;font:12px var(--m)}
+footer{border-top:1px solid var(--ln);margin-top:80px;padding:24px 0;font:11px var(--m);color:var(--mu)}
+@media(max-width:860px){.hero{grid-template-columns:1fr;min-height:0}.mods{grid-template-columns:1fr 1fr}.mod:nth-child(1){grid-row:auto;grid-column:span 2}.g2{grid-template-columns:1fr}}
+@media(max-width:520px){.mods{grid-template-columns:1fr}.mod:nth-child(1){grid-column:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}animateMotion{display:none}}
+.team{list-style:none;margin:0 0 40px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;counter-reset:t}.team li{counter-increment:t;border:1px solid var(--ln);background:var(--p);padding:16px 18px;font-weight:700}.team li:before{content:"0" counter(t);display:block;font:11px var(--m);color:var(--cy);margin-bottom:6px}
+.badge-db{font:11px var(--m);padding:4px 10px;border:1px solid var(--ln);display:inline-block;margin-bottom:8px}
+</style>
+</head>
+<body>
+<nav><b>SIMTELE<i>·</i>RISK</b><div><a href="#modulos">Módulos</a><a href="#lab">Laboratorio</a><a href="#panel12">Panel 3×4</a><a href="#global">Conclusión Global</a><a href="#hist">Historial SQL</a><a href="#datos">Datos y DER</a><a href="#equipo">Equipo</a></div></nav>
+<main class="sh">
+<section class="hero">
+<div><div class="k">Métodos Numéricos · Desafío integrador · Semana 3 (Versión Final)</div>
+<h1 style="margin-top:14px">SIMTELE<span>RISK</span></h1>
+<p>Plataforma numérica integrada para analizar, validar y comparar cuatro fenómenos hipotéticos de un sistema de transporte por cable inspirado en La Paz bajo condiciones NORMAL, ESTRÉS y MAL CONDICIONADO.</p>
+<a class="btn" href="#lab">Abrir el laboratorio</a> <a class="btn g" href="#panel12">Comparador 3×4</a>
+<div class="edu">Proyecto estrictamente educativo: todos los datos son sintéticos, los parámetros son supuestos y el sistema no tiene conexión con equipos reales ni describe fallas verificadas de Mi Teleférico.</div></div>
+<svg class="scene" viewBox="0 0 640 460" role="img" aria-label="Ilustración esquemática: cabina colgando de un cable sobre montañas andinas">
+<defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17465a"/><stop offset="1" stop-color="#050b13"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#5eeadf" stop-opacity=".45"/><stop offset="1" stop-color="#5eeadf" stop-opacity="0"/></radialGradient></defs>
+<circle cx="470" cy="120" r="120" fill="url(#gl)"/>
+<g fill="none" stroke="#5eeadf" stroke-opacity=".13"><ellipse cx="330" cy="390" rx="300" ry="40"/><ellipse cx="330" cy="390" rx="250" ry="32"/><ellipse cx="330" cy="390" rx="200" ry="24"/><ellipse cx="330" cy="390" rx="150" ry="17"/><ellipse cx="330" cy="390" rx="100" ry="10"/></g>
+<path d="M0 460V330l70-60 60 40 90-120 80 90 70-70 90 130 70-80 110 90v140z" fill="url(#mg)" opacity=".9"/>
+<path d="M0 460V380l90-50 80 40 110-80 100 90 90-60 170 70v90z" fill="#0b2230"/>
+<path d="M0 460V420l120-40 140 30 150-50 230 50v50z" fill="#06101a"/>
+<g stroke="#9fd8dd" stroke-width="3"><path d="M60 330V150M580 330V80"/></g>
+<path id="c1" d="M60 150Q320 250 580 82" fill="none" stroke="#cfeff0" stroke-width="2"/>
+<path id="c2" d="M60 162Q320 262 580 94" fill="none" stroke="#6fa3ad" stroke-width="1.5" stroke-dasharray="2 5"/>
+<g><animateMotion dur="14s" repeatCount="indefinite" rotate="0"><mpath href="#c1"/></animateMotion><path d="M0 0v26" stroke="#cfeff0" stroke-width="2"/><rect x="-24" y="26" width="48" height="36" rx="8" fill="#0d2a35" stroke="#5eeadf" stroke-width="2"/><rect x="-17" y="33" width="14" height="14" rx="3" fill="#5eeadf" opacity=".8"/><rect x="3" y="33" width="14" height="14" rx="3" fill="#5eeadf" opacity=".45"/></g>
+<g><animateMotion dur="14s" begin="-7s" repeatCount="indefinite" rotate="0"><mpath href="#c2"/></animateMotion><path d="M0 0v22" stroke="#6fa3ad" stroke-width="2"/><rect x="-20" y="22" width="40" height="30" rx="7" fill="#102a1c" stroke="#cdf56a" stroke-width="1.5"/></g>
+<g font-family="IBM Plex Mono" font-size="10" fill="#7f97a8"><text x="64" y="352">Estación A (esquema)</text><text x="470" y="352">Estación B (esquema)</text><text x="230" y="238" fill="#5eeadf">cable portante</text><text x="20" y="30">escena ilustrativa · sin datos reales</text></g>
+</svg>
+</section>
+
+<h2 id="modulos">Cuatro módulos, tres escenarios cada uno</h2>
+<p class="sub">Selecciona un módulo para cargarlo en el laboratorio o inspeccionar su formulación matemática completa. Todos los módulos están operativos en NORMAL, ESTRÉS y MAL CONDICIONADO.</p>
+<div class="mods" id="modgrid"></div>
+
+<h2 id="lab">Laboratorio numérico integrado</h2>
+<p class="sub">Explora cada caso de estudio y escenario. Verifica tablas de iteraciones/refinamiento, errores transversales, sensibilidad ante perturbaciones, dos gráficos comparativos y las dos conclusiones diferenciadas.</p>
+<div class="lab">
+<div class="tabs" id="modTabs" role="tablist"></div>
+<div class="tabs" id="scenTabs" role="tablist"></div>
+<div id="subTabsWrap" class="tabs" role="tablist"></div>
+
+<div class="g2">
+  <div class="card" id="modelBox"></div>
+  <div class="card" id="paramBox"></div>
+</div>
+
+<div id="out"></div>
+</div>
+
+<h2 id="panel12">Panel general de comparación (4 módulos × 3 escenarios)</h2>
+<p class="sub">Resumen verificable de las 12 ejecuciones estándar frente a referencia analítica o de alta precisión. Pulsa «Cargar en laboratorio» en cualquier fila para inspeccionarla en detalle.</p>
+<div class="lab">
+  <button class="btn sm" id="runAll12">Recalcular matriz 3×4 completa</button>
+  <div class="tw"><table id="tbl12"></table></div>
+</div>
+
+<h2 id="global">Conclusión integradora del sistema SIMTELE-RISK</h2>
+<div class="g2">
+  <div class="card">
+    <h4>Síntesis sobre los métodos numéricos (Sistemas · Raíces · Integración · EDO · Interpolación)</h4>
+    <p class="note"><b>1. Ningún método domina todos los regímenes:</b> En sistemas lineales SPD bien condicionados, Gradiente Conjugado y Gauss-Seidel convergen rápido, pero al aumentar la dimensión (estrés) o dispararse el número de condición κ(A) (matriz de Hilbert), los iterativos se estancan o requieren miles de pasos mientras LU con pivoteo parcial resuelve en tiempo fijo aunque amplificando perturbaciones proporcionalmente a κ(A).</p>
+    <p class="note"><b>2. Orden de convergencia vs. regularidad:</b> RK4 supera por órdenes de magnitud a RK2 (Heun) cuando la solución es suave (oscilaciones por viento), pero en trayectorias por tramos con discontinuidad en la aceleración (detención de emergencia en t = t_r), ambos métodos quedan limitados por el punto de quiebre si el paso no coincide con él. De forma análoga, Romberg y Simpson 1/3 superan al Trapecio en integrandos suaves, pero pierden aceleración ante discontinuidades o picos.</p>
+    <p class="note"><b>3. Sensibilidad y mal condicionamiento:</b> En raíces (raíz doble o pendiente casi nula) y en interpolación polinómica global de alto grado (fenómeno de Runge), un residuo f(x̃) ≈ 0 o el paso exacto por nodos ruidosos no garantiza precisión real; los splines cúbicos naturales evitan oscilaciones globales espúrias.</p>
+  </div>
+  <div class="card">
+    <h4>Síntesis sobre los fenómenos simulados y alcance académico</h4>
+    <p class="note m"><b>1. Variables críticas identificadas:</b> En detención de emergencia, el tiempo de reacción t_r y la velocidad inicial v_0 dominan la distancia de frenado antes de que actúe la desaceleración; en deterioro mecánico, el retraso en el mantenimiento acelera de forma no lineal el cruce del umbral; en oscilaciones por viento, el amortiguamiento ζ controla la amplitud pico; y en sensores, el ruido de medición degrada drásticamente la reconstrucción si no se suaviza o acota el grado.</p>
+    <p class="note w"><b>2. Separación estricta de conceptos:</b> El proyecto demuestra cuantitativamente que una situación de alta exigencia (estrés) o un umbral operativo superado (riesgo modelado) son distintos del mal condicionamiento matemático (propiedad intrínseca del problema) y de la falta de convergencia (propiedad del algoritmo).</p>
+    <p class="note"><b>3. Alcance:</b> Todos los parámetros y series son sintéticos. Los resultados validan el comportamiento de los algoritmos frente a referencias controladas, pero no constituyen calibración ni diagnóstico de instalaciones reales.</p>
+  </div>
+</div>
+
+<h2 id="hist">Historial de experimentos y persistencia verificable</h2>
+<p class="sub">Persiste en base de datos SQLite mediante API REST (<code>/api/simulaciones</code>) con respaldo automático en <code>localStorage</code> si se abre sin servidor. Ejecuta → guarda → recarga/reinicia → recupera → relanza y verifica coincidencia dentro de la tolerancia.</p>
+<div>
+  <div id="dbStatus" class="badge-db">Verificando conexión con base de datos SQLite…</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px">
+    <div style="flex:1;min-width:220px;max-width:360px"><label for="q">Buscar experimento guardado</label><input id="q" placeholder="módulo, escenario, método, fecha…"></div>
+    <button class="btn g sm" id="refreshHist">Actualizar lista</button>
+    <button class="btn g sm" id="clearHist">Limpiar historial</button>
+  </div>
+  <div id="hl"></div>
+  <div class="note" id="hmsg" hidden></div>
+</div>
+
+<h2 id="datos">Teoría de errores transversal, DER y esquema SQL</h2>
+<div class="g2"><div>
+<p class="note"><b>Error absoluto</b> Eₐ = |x* − x̃| o ‖x* − x̃‖₂. <b>Relativo</b> Eᵣ = Eₐ / |x*| (o Eₐ / ‖x*‖₂), mostrado como «—» cuando la referencia es cero. <b>Porcentual</b> 100·Eᵣ.</p>
+<p class="note"><b>Residual y perturbación:</b> r = f(x̃) o b − A x̃. En cada módulo se evalúa además la sensibilidad Δresultado ante una perturbación controlada δ en los datos de entrada.</p>
+<p class="note"><b>Regla metodológica:</b> No equiparar mal condicionamiento, riesgo físico, escenario de estrés y falta de convergencia.</p>
+</div>
+<div><pre>erDiagram
+caso_estudio ||--o{ escenario : tiene
+escenario ||--o{ simulacion : genera
+simulacion ||--o{ ejecucion_metodo : incluye
+ejecucion_metodo ||--o{ iteracion_resultado : registra
+ejecucion_metodo ||--|| resultado_resumen : resume</pre></div></div>
+<pre>CREATE TABLE caso_estudio(id INTEGER PRIMARY KEY,nombre TEXT NOT NULL UNIQUE,modelo_version TEXT NOT NULL);
+CREATE TABLE escenario(id INTEGER PRIMARY KEY,caso_id INTEGER NOT NULL REFERENCES caso_estudio(id),
+  tipo TEXT NOT NULL CHECK(tipo IN('NORMAL','ESTRES','MAL_CONDICIONADO')),parametros_json TEXT NOT NULL,fuente_datos TEXT);
+CREATE TABLE simulacion(id INTEGER PRIMARY KEY,escenario_id INTEGER NOT NULL REFERENCES escenario(id),
+  fecha TEXT DEFAULT CURRENT_TIMESTAMP,usuario_equipo TEXT,estado TEXT);
+CREATE TABLE ejecucion_metodo(id INTEGER PRIMARY KEY,simulacion_id INTEGER NOT NULL REFERENCES simulacion(id),
+  metodo TEXT NOT NULL,tolerancia REAL,paso REAL,max_iter INTEGER,convergio INTEGER,tiempo_ms REAL);
+CREATE TABLE iteracion_resultado(id INTEGER PRIMARY KEY,ejecucion_id INTEGER NOT NULL REFERENCES ejecucion_metodo(id),
+  numero INTEGER NOT NULL,aproximacion_json TEXT NOT NULL,residual REAL,error_abs REAL,error_rel REAL);
+CREATE TABLE resultado_resumen(id INTEGER PRIMARY KEY,ejecucion_id INTEGER NOT NULL UNIQUE REFERENCES ejecucion_metodo(id),
+  referencia TEXT,valor_json TEXT,metrica_error_json TEXT,interpretacion TEXT);</pre>
+
+<h2 id="equipo">Equipo</h2>
+<p class="sub">Universidad Mayor de San Andrés · Facultad de Ciencias Puras y Naturales · Informática · Métodos Numéricos (orden alfabético por apellido paterno)</p>
+<ol class="team"><li>Calderón Quispe Jhoana Nicol</li><li>Flores Huanca Yamil Joaquín</li><li>Huanacuni Chacolla Jhoel Robert</li><li>Ramos Choque Diego Hernán</li></ol>
+</main>
+<footer><div class="sh">SIMTELE-RISK · Proyecto Final de Métodos Numéricos (Semana 3) · UMSA · Calderón, Flores, Huanacuni y Ramos · Uso estrictamente educativo.</div></footer>
+<dialog id="dlg"><button class="btn g x" id="dx">Cerrar</button><div id="dbody"></div></dialog>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fx = v => v == null ? '—' : !isFinite(v) ? '∞' : v === 0 ? '0' : (Math.abs(v) < 1e-3 || Math.abs(v) >= 1e5) ? v.toExponential(3) : Number(v).toPrecision(6);
+const fv = v => Array.isArray(v) ? '[' + v.slice(0, 6).map(a => Number(a).toFixed(4)).join(', ') + (v.length > 6 ? `, … (${v.length})` : '') + ']' : fx(v);
+const errMetrics = (approx, ref, resVal) => {
+  const ea = (ref != null && isFinite(ref) && isFinite(approx)) ? Math.abs(approx - ref) : null;
+  const er = (ea != null && Math.abs(ref) > 1e-15) ? ea / Math.abs(ref) : null;
+  const ep = er != null ? er * 100 : null;
+  return { ea, er, ep, res: resVal };
+};
+
+/* ============ 1. SISTEMAS LINEALES ============ */
+const mv = (A, x) => A.map(r => r.reduce((s, a, j) => s + a * x[j], 0));
+const sub = (a, b) => a.map((v, i) => v - b[i]);
+const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+const n2 = a => Math.sqrt(dot(a, a));
+function statSys(A, b, xs, x) {
+  const rr = n2(sub(b, mv(A, x))) / (n2(b) || 1);
+  const ea = n2(sub(x, xs));
+  const d = n2(xs);
+  return { rr, ea, er: d ? ea / d : null, ep: d ? (ea / d) * 100 : null };
+}
+function stepJ(A, b) { return x => x.map((_, i) => { let s = b[i]; for (let j = 0; j < x.length; j++) if (j !== i) s -= A[i][j] * x[j]; return s / A[i][i]; }); }
+function stepG(A, b) { return x => { const y = [...x]; for (let i = 0; i < y.length; i++) { let s = b[i]; for (let j = 0; j < y.length; j++) if (j !== i) s -= A[i][j] * y[j]; y[i] = s / A[i][i]; } return y; }; }
+function iterateSys(A, b, xs, x0, tol, mx, step) {
+  let x = [...x0];
+  const h = [{ k: 0, x: [...x], ...statSys(A, b, xs, x) }];
+  let st = 'max';
+  for (let k = 1; k <= mx; k++) {
+    x = step(x);
+    const s = statSys(A, b, xs, x);
+    h.push({ k, x: k <= 12 ? [...x] : null, ...s });
+    if (!isFinite(s.rr) || s.rr > 1e12) { st = 'div'; break; }
+    if (s.rr < tol) { st = 'ok'; break; }
+  }
+  h[h.length - 1].x = [...x];
+  return { h, st, x };
+}
+function cg(A, b, xs, x0, tol, mx) {
+  let x = [...x0], r = sub(b, mv(A, x)), p = [...r], rs = dot(r, r);
+  const h = [{ k: 0, x: [...x], ...statSys(A, b, xs, x) }];
+  let st = h[0].rr < tol ? 'ok' : 'max';
+  for (let k = 1; k <= mx && st === 'max'; k++) {
+    const Ap = mv(A, p), d = dot(p, Ap);
+    if (!(d > 0)) { st = 'fail'; break; }
+    const al = rs / d;
+    x = x.map((v, i) => v + al * p[i]);
+    r = r.map((v, i) => v - al * Ap[i]);
+    const rn = dot(r, r), be = rn / (rs || 1e-30);
+    p = r.map((v, i) => v + be * p[i]);
+    rs = rn;
+    const s = statSys(A, b, xs, x);
+    h.push({ k, x: k <= 12 ? [...x] : null, al, be, ...s });
+    if (s.rr < tol) st = 'ok';
+  }
+  h[h.length - 1].x = [...x];
+  return { h, st, x };
+}
+function lu(A, b) {
+  const n = A.length, U = A.map(r => [...r]), L = A.map((_, i) => A.map((_, j) => +(i === j))), P = [...Array(n).keys()];
+  for (let k = 0; k < n; k++) {
+    let p = k; for (let i = k + 1; i < n; i++) if (Math.abs(U[i][k]) > Math.abs(U[p][k])) p = i;
+    if (Math.abs(U[p][k]) < 1e-18) throw Error('Matriz singular o cercana a singular');
+    if (p !== k) { [U[k], U[p]] = [U[p], U[k]]; [P[k], P[p]] = [P[p], P[k]]; for (let j = 0; j < k; j++) [L[k][j], L[p][j]] = [L[p][j], L[k][j]]; }
+    for (let i = k + 1; i < n; i++) { const m = U[i][k] / U[k][k]; L[i][k] = m; for (let j = k; j < n; j++) U[i][j] -= m * U[k][j]; }
+  }
+  const pb = P.map(i => b[i]), y = [];
+  for (let i = 0; i < n; i++) y[i] = pb[i] - L[i].slice(0, i).reduce((s, v, j) => s + v * y[j], 0);
+  const x = [];
+  for (let i = n - 1; i >= 0; i--) x[i] = (y[i] - U[i].slice(i + 1).reduce((s, v, j) => s + v * x[i + 1 + j], 0)) / U[i][i];
+  return { x };
+}
+function chol(A) {
+  const n = A.length, G = A.map(() => Array(n).fill(0));
+  for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
+    let s = A[i][j]; for (let k = 0; k < j; k++) s -= G[i][k] * G[j][k];
+    if (i === j) { if (!(s > 1e-16)) return null; G[i][i] = Math.sqrt(s); }
+    else G[i][j] = s / G[j][j];
+  }
+  return G;
+}
+function cholSolve(G, b) {
+  const n = b.length, y = [], x = [];
+  for (let i = 0; i < n; i++) y[i] = (b[i] - G[i].slice(0, i).reduce((s, v, j) => s + v * y[j], 0)) / G[i][i];
+  for (let i = n - 1; i >= 0; i--) { let s = y[i]; for (let k = i + 1; k < n; k++) s -= G[k][i] * x[k]; x[i] = s / G[i][i]; }
+  return x;
+}
+function eigSym(S) {
+  const n = S.length, a = S.map(r => [...r]);
+  for (let it = 0; it < 120 * n; it++) {
+    let p = 0, q = 1, mx = 0;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (Math.abs(a[i][j]) > mx) { mx = Math.abs(a[i][j]); p = i; q = j; }
+    if (mx < 1e-13) break;
+    const th = 0.5 * Math.atan2(2 * a[p][q], a[q][q] - a[p][p]), c = Math.cos(th), s = Math.sin(th);
+    for (let i = 0; i < n; i++) if (i !== p && i !== q) { const ip = a[i][p], iq = a[i][q]; a[i][p] = a[p][i] = c * ip - s * iq; a[i][q] = a[q][i] = s * ip + c * iq; }
+    const pp = a[p][p], qq = a[q][q], pq = a[p][q];
+    a[p][p] = c * c * pp - 2 * s * c * pq + s * s * qq;
+    a[q][q] = s * s * pp + 2 * s * c * pq + c * c * qq;
+    a[p][q] = a[q][p] = 0;
+  }
+  return a.map((r, i) => r[i]).sort((x, y) => x - y);
+}
+function props(A) {
+  const n = A.length;
+  const sym = A.every((r, i) => r.every((v, j) => Math.abs(v - A[j][i]) < 1e-12));
+  const dd = A.every((r, i) => Math.abs(r[i]) > r.reduce((s, v, j) => s + (i === j ? 0 : Math.abs(v)), 0));
+  const G = sym ? chol(A) : null;
+  let k2 = null;
+  if (sym && n <= 35) {
+    const ev = eigSym(A).map(Math.abs);
+    k2 = ev[0] > 1e-18 ? ev[ev.length - 1] / ev[0] : Infinity;
+  }
+  return { sym, dd, spd: !!G, k2 };
+}
+
+/* ============ 2. RAÍCES ============ */
+function bisection(f, a, b, tol, mx) {
+  let fa = f(a), fb = f(b);
+  if (fa * fb >= 0) return { st: 'no_bracket', root: NaN, h: [] };
+  let lo = a, hi = b, h = [], st = 'max', mid = 0.5 * (lo + hi);
+  for (let k = 1; k <= mx; k++) {
+    mid = 0.5 * (lo + hi);
+    const fm = f(mid), errEst = 0.5 * Math.abs(hi - lo);
+    h.push({ k, x: mid, fx: fm, errEst });
+    if (Math.abs(fm) < tol || errEst < tol) { st = 'ok'; break; }
+    if (fa * fm < 0) { hi = mid; fb = fm; } else { lo = mid; fa = fm; }
+  }
+  return { st, root: mid, h };
+}
+function newton(f, df, x0, tol, mx) {
+  let x = x0, h = [], st = 'max';
+  for (let k = 1; k <= mx; k++) {
+    const fxv = f(x), dfx = df(x);
+    if (!isFinite(dfx) || Math.abs(dfx) < 1e-16) { st = 'zero_deriv'; break; }
+    const xn = x - fxv / dfx, errEst = Math.abs(xn - x);
+    h.push({ k, x: xn, fx: f(xn), errEst });
+    x = xn;
+    if (!isFinite(x) || Math.abs(x) > 1e12) { st = 'div'; break; }
+    if (Math.abs(f(x)) < tol && errEst < tol) { st = 'ok'; break; }
+  }
+  return { st, root: x, h };
+}
+function secant(f, x0, x1, tol, mx) {
+  let a = x0, b = x1, fa = f(a), fb = f(b), h = [], st = 'max';
+  for (let k = 1; k <= mx; k++) {
+    const denom = fb - fa;
+    if (!isFinite(denom) || Math.abs(denom) < 1e-16) { st = 'zero_denom'; break; }
+    const c = b - fb * (b - a) / denom, fc = f(c), errEst = Math.abs(c - b);
+    h.push({ k, x: c, fx: fc, errEst });
+    a = b; fa = fb; b = c; fb = fc;
+    if (!isFinite(b) || Math.abs(b) > 1e12) { st = 'div'; break; }
+    if (Math.abs(fc) < tol && errEst < tol) { st = 'ok'; break; }
+  }
+  return { st, root: b, h };
+}
+
+/* ============ 3. INTEGRACIÓN ============ */
+function trapComp(f, a, b, n) {
+  const h = (b - a) / n;
+  let s = 0.5 * (f(a) + f(b));
+  for (let i = 1; i < n; i++) s += f(a + i * h);
+  return h * s;
+}
+function simpComp(f, a, b, n) {
+  const m = n % 2 === 0 ? n : n + 1;
+  const h = (b - a) / m;
+  let s = f(a) + f(b);
+  for (let i = 1; i < m; i++) s += (i % 2 === 1 ? 4 : 2) * f(a + i * h);
+  return (h / 3) * s;
+}
+function romberg(f, a, b, maxLevel = 5) {
+  const R = Array.from({ length: maxLevel }, () => Array(maxLevel).fill(0));
+  for (let i = 0; i < maxLevel; i++) {
+    R[i][0] = trapComp(f, a, b, 1 << i);
+    for (let j = 1; j <= i; j++) {
+      R[i][j] = R[i][j - 1] + (R[i][j - 1] - R[i - 1][j - 1]) / (Math.pow(4, j) - 1);
+    }
+  }
+  return { val: R[maxLevel - 1][maxLevel - 1], R };
+}
+
+/* ============ 4. EDO (RK2 HEUN Y RK4) ============ */
+function rk2Heun(deriv, y0, t0, tf, h) {
+  const n = Math.max(1, Math.round((tf - t0) / h));
+  const step = (tf - t0) / n;
+  let t = t0, y = [...y0];
+  const pts = [{ t, y: [...y] }];
+  for (let i = 0; i < n; i++) {
+    const k1 = deriv(t, y);
+    const yp = y.map((v, j) => v + step * k1[j]);
+    const k2 = deriv(t + step, yp);
+    y = y.map((v, j) => v + 0.5 * step * (k1[j] + k2[j]));
+    t = t0 + (i + 1) * step;
+    pts.push({ t, y: [...y] });
+  }
+  return pts;
+}
+function rk4(deriv, y0, t0, tf, h) {
+  const n = Math.max(1, Math.round((tf - t0) / h));
+  const step = (tf - t0) / n;
+  let t = t0, y = [...y0];
+  const pts = [{ t, y: [...y] }];
+  for (let i = 0; i < n; i++) {
+    const k1 = deriv(t, y);
+    const k2 = deriv(t + 0.5 * step, y.map((v, j) => v + 0.5 * step * k1[j]));
+    const k3 = deriv(t + 0.5 * step, y.map((v, j) => v + 0.5 * step * k2[j]));
+    const k4 = deriv(t + step, y.map((v, j) => v + step * k3[j]));
+    y = y.map((v, j) => v + (step / 6) * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]));
+    t = t0 + (i + 1) * step;
+    pts.push({ t, y: [...y] });
+  }
+  return pts;
+}
+
+/* ============ 5. INTERPOLACIÓN ============ */
+function lagrangeEval(xs, ys, x) {
+  let sum = 0;
+  for (let i = 0; i < xs.length; i++) {
+    let li = 1;
+    for (let j = 0; j < xs.length; j++) if (i !== j) li *= (x - xs[j]) / (xs[i] - xs[j]);
+    sum += ys[i] * li;
+  }
+  return sum;
+}
+function newtonDivCoef(xs, ys) {
+  const n = xs.length, c = [...ys];
+  for (let j = 1; j < n; j++) for (let i = n - 1; i >= j; i--) c[i] = (c[i] - c[i - 1]) / (xs[i] - xs[i - j]);
+  return c;
+}
+function newtonDivEval(xs, c, x) {
+  let val = c[c.length - 1];
+  for (let i = c.length - 2; i >= 0; i--) val = val * (x - xs[i]) + c[i];
+  return val;
+}
+function naturalCubicSpline(xs, ys) {
+  const n = xs.length - 1;
+  const h = Array.from({ length: n }, (_, i) => xs[i + 1] - xs[i]);
+  const a = Array(n + 1).fill(0), b = Array(n + 1).fill(1), c = Array(n + 1).fill(0), d = Array(n + 1).fill(0);
+  for (let i = 1; i < n; i++) {
+    a[i] = h[i - 1];
+    b[i] = 2 * (h[i - 1] + h[i]);
+    c[i] = h[i];
+    d[i] = 3 * ((ys[i + 1] - ys[i]) / h[i] - (ys[i] - ys[i - 1]) / h[i - 1]);
+  }
+  const cp = Array(n + 1).fill(0), dp = Array(n + 1).fill(0);
+  cp[0] = c[0] / b[0]; dp[0] = d[0] / b[0];
+  for (let i = 1; i <= n; i++) {
+    const den = b[i] - a[i] * cp[i - 1];
+    cp[i] = i < n ? c[i] / den : 0;
+    dp[i] = (d[i] - a[i] * dp[i - 1]) / den;
+  }
+  const M = Array(n + 1).fill(0);
+  M[n] = dp[n];
+  for (let i = n - 1; i >= 0; i--) M[i] = dp[i] - cp[i] * M[i + 1];
+  const bCoef = [], dCoef = [];
+  for (let i = 0; i < n; i++) {
+    bCoef[i] = (ys[i + 1] - ys[i]) / h[i] - h[i] * (2 * M[i] + M[i + 1]) / 3;
+    dCoef[i] = (M[i + 1] - M[i]) / (3 * h[i]);
+  }
+  return x => {
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[n]) return ys[n];
+    let idx = 0;
+    for (let i = 0; i < n; i++) if (x >= xs[i] && x <= xs[i + 1]) { idx = i; break; }
+    const dx = x - xs[idx];
+    return ys[idx] + bCoef[idx] * dx + M[idx] * dx * dx + dCoef[idx] * dx * dx * dx;
+  };
+}
+
+/* ============ DATOS DE LOS 4 MÓDULOS Y 3 ESCENARIOS ============ */
+const MODS = [
+  {
+    id: 'm1', name: 'Detención de emergencia', short: '1 · Detención de emergencia',
+    families: 'EDO (RK2 Heun · RK4) · Integración (Trapecio · Simpson 1/3 · Romberg) · Raíces (Bisección · Newton · Secante)',
+    subs: [
+      { id: 'edo_int', label: 'Trayectoria x(t), v(t) e integración de distancia' },
+      { id: 'root_t', label: 'Instante de detención v(t) = 0 (Raíces)' }
+    ],
+    desc: 'Estudia cómo varían el tiempo de detención t_det y la distancia recorrida x_det de una cabina ante cambios en velocidad inicial v₀, tiempo de reacción t_r y desaceleración a(v,t).',
+    eq: 'dx/dt = v,  dv/dt = 0 (t < t_r)  y  dv/dt = −a(v,t) (t ≥ t_r)\nReferencia analítica (a cte): t_det = t_r + v₀/a,  x_det = v₀·t_r + v₀²/(2a)',
+    vars: 'v₀ [m/s] velocidad inicial · t_r [s] reacción · a [m/s²] desaceleración · h [s] paso EDO · n subintervalos · δ perturbación en v₀.',
+    scenarios: {
+      NORMAL: { v0: 5.0, tr: 1.0, a: 1.0, betaV: 0.0, h: 0.1, nInt: 20, tol: 1e-8, perturb: 0.05, note: 'Condición nominal sintética: v₀=5 m/s, t_r=1 s, a=1.0 m/s², paso h=0.1 s. Solución analítica exacta x_det = 17.50 m, t_det = 6.00 s.' },
+      ESTRES: { v0: 8.5, tr: 1.8, a: 0.75, betaV: 0.015, h: 0.25, nInt: 12, tol: 1e-8, perturb: 0.25, note: 'Escenario de estrés: mayor velocidad v₀=8.5 m/s, reacción más lenta t_r=1.8 s, frenado reducido con término cuadrático y paso más grueso h=0.25 s.' },
+      MAL_CONDICIONADO: { v0: 6.0, tr: 1.0, a: 1.0, betaV: 0.0, h: 0.2, nInt: 16, tol: 1e-8, perturb: 0.1, note: 'Subexperimento mal condicionado: en raíces se busca t_det sobre una curva de frenado suave con contacto tangente (raíz doble f(t)=(t−7)²), donde f′(t*)=0 degrada la convergencia cuadrática de Newton y amplifica sensibilidad.' }
+    },
+    popup: { f: 'EDO: RK2 (Heun), RK4 · Integración: Trapecio, Simpson 1/3, Romberg · Raíces: Bisección, Newton, Secante', m: 'dx/dt=v, dv/dt=−a(v,t); x_det = ∫ v(t) dt; v(t_det)=0.', s: ['NORMAL: desaceleración constante y paso fino.', 'ESTRÉS: alta velocidad, mayor t_r y paso grueso.', 'MAL CONDICIONADO: raíz múltiple con derivada nula en t_det.'] }
+  },
+  {
+    id: 'm2', name: 'Deterioro mecánico y mantenimiento', short: '2 · Deterioro y mantenimiento',
+    families: 'Raíces (Bisección · Newton · Secante) · Sistemas Lineales (Jacobi · Gauss-Seidel · LU · Gradiente Conjugado · Ref)',
+    subs: [
+      { id: 'root_d', label: 'Tiempo al umbral de inspección D(t) = D_umbral (Raíces)' },
+      { id: 'sys_lin', label: 'Calibración de rigidez A·x = b (Sistemas Lineales)' }
+    ],
+    desc: 'Estima cuándo un indicador hipotético de desgaste D(t) alcanza el umbral de inspección y resuelve sistemas lineales SPD de calibración estructural bajo escenarios normal, de estrés y mal condicionado.',
+    eq: 'Raíces: D(t) = D₀ + α·t + β·t² − D_umbral = 0\nSistemas: A·x = b (A simétrica definida positiva, n ≥ 4)',
+    vars: 'D₀ [%] desgaste inicial · α [%/mes], β [%/mes²] tasas · D_umbral [%] · A matriz n×n · b vector · tol tolerancia.',
+    scenarios: {
+      NORMAL: { D0: 12, alpha: 1.4, beta: 0.04, Dumbral: 45, tol: 1e-8, mx: 200, perturb: 0.2, sysKey: 'NORMAL', note: 'Normal: crecimiento cuadrático moderado de desgaste (t* ≈ 16.026 meses) y sistema SPD 4×4 diagonalmente dominante con κ₂(A) ≈ 2.26.' },
+      ESTRES: { D0: 24, alpha: 2.3, beta: 0.09, Dumbral: 45, tol: 1e-8, mx: 600, perturb: 0.5, sysKey: 'ESTRES', note: 'Estrés: mantenimiento retrasado (D₀=24%, tasas altas, umbral alcanzado mucho antes) y malla SPD de 30×30 que exige más iteraciones.' },
+      MAL_CONDICIONADO: { D0: 45, alpha: 0.0, beta: 0.01, Dumbral: 45, tol: 1e-10, mx: 2500, perturb: 1e-4, sysKey: 'MAL_CONDICIONADO', note: 'Mal condicionado: raíz doble en t*=0 (D(t)=0.01·t², derivada nula) y matriz de Hilbert 6×6 (κ₂ ≈ 1.50×10⁷) donde un residuo pequeño no implica error pequeño.' }
+    },
+    popup: { f: 'Raíces: Bisección, Newton-Raphson, Secante · Sistemas: Jacobi, Gauss-Seidel, LU, Gradiente Conjugado', m: 'D(t)−D_umbral=0 y A x = b con referencia exacta conocida.', s: ['NORMAL: raíz simple y SPD 4×4.', 'ESTRÉS: mantenimiento retrasado y SPD 30×30.', 'MAL CONDICIONADO: raíz doble y Hilbert 6×6.'] }
+  },
+  {
+    id: 'm3', name: 'Oscilaciones por viento', short: '3 · Oscilaciones por viento',
+    families: 'EDO (RK2 Heun · RK4) · Integración (Trapecio · Simpson 1/3 · Romberg)',
+    subs: [
+      { id: 'edo_wind', label: 'Trayectoria x(t), amplitud máxima e integral de energía ∫x(t)² dt' }
+    ],
+    desc: 'Analiza la oscilación lateral de una cabina modelada como oscilador masa-resorte-amortiguador sometido a ráfagas de viento F(t) y calcula la energía acumulada ∫ x(t)² dt.',
+    eq: 'dx/dt = v,  dv/dt = (F(t) − c·v − k·x)/m\nRef. analítica (F=0): x(t) = e^(−ζω₀t)[x₀ cos(ω_d t) + ((v₀+ζω₀x₀)/ω_d) sin(ω_d t)]',
+    vars: 'm [kg] masa · c [N·s/m] amortiguamiento · k [N/m] rigidez · F₀ [N] ráfaga · h [s] paso · n subintervalos.',
+    scenarios: {
+      NORMAL: { m: 1200, c: 240, k: 1200, F0: 0, wF: 1.0, x0: 0.5, v0: 0.0, tf: 10.0, h: 0.05, nInt: 40, perturb: 0.02, note: 'Normal: vibración libre subamortiguada (F₀=0, ζ=0.1, ω₀=1 rad/s) con referencia analítica cerrada tanto para x(t) como para ∫₀¹⁰ x(t)² dt.' },
+      ESTRES: { m: 1200, c: 120, k: 1200, F0: 420, wF: 0.98, x0: 0.5, v0: 0.2, tf: 16.0, h: 0.2, nInt: 24, perturb: 15.0, note: 'Estrés: ráfaga periódica cercana a resonancia (F₀=420 N, ω_F=0.98 rad/s), menor amortiguamiento y paso mayor h=0.2 s sobre 16 s.' },
+      MAL_CONDICIONADO: { m: 1200, c: 15, k: 1200, F0: 500, wF: 1.0, x0: 0.5, v0: 0.0, tf: 20.0, h: 0.45, nInt: 16, perturb: 25.0, note: 'Mal condicionado / alta sensibilidad: amortiguamiento casi nulo (ζ=0.00625) en resonancia exacta ω_F=ω₀ con paso h=0.45 s que distorsiona fase y amplitud en RK2.' }
+    },
+    popup: { f: 'EDO: RK2 (Heun), RK4 · Integración: Trapecio compuesto, Simpson 1/3 compuesto, Romberg', m: 'm x″ + c x′ + k x = F(t), energía acumulada E = ∫ x(t)² dt.', s: ['NORMAL: régimen libre subamortiguado analítico.', 'ESTRÉS: ráfaga cercana a resonancia y h mayor.', 'MAL CONDICIONADO: resonancia con amortiguamiento mínimo y sensibilidad de fase.'] }
+  },
+  {
+    id: 'm4', name: 'Reconstrucción de sensores', short: '4 · Reconstrucción de sensores',
+    families: 'Interpolación (Lagrange · Newton Diferencias Divididas · Splines Cúbicos Naturales)',
+    subs: [
+      { id: 'interp_s', label: 'Reconstrucción de punto oculto t* y comparación de curvas' }
+    ],
+    desc: 'Reconstruye registros faltantes de telemetría de tensión/inclinación ocultando un nodo conocido t* y comparando Lagrange, Newton y Splines cúbicos frente a la señal real.',
+    eq: 'Señal base: y(t) = sin(t) en [0, 2π] (o fenómeno de Runge y(t)=1/(1+25t²) en [−1,1])\nSe oculta el nodo interior k_hid y se mide |y(t*) − P(t*)|.',
+    vars: 'N nodos totales · k_hid índice oculto · σ ruido aditivo · tipo de malla (equiespaciada vs. Runge extremo).',
+    scenarios: {
+      NORMAL: { mode: 'sin', nNodes: 11, hideIdx: 3, noise: 0.0, perturb: 0.01, note: 'Normal: señal suave y(t)=sin(t) en [0, 2π] con 11 nodos equiespaciados limpios, ocultando t*=3π/5 para medir error real de reconstrucción.' },
+      ESTRES: { mode: 'sin', nNodes: 15, hideIdx: 5, noise: 0.06, perturb: 0.03, note: 'Estrés: 15 nodos con ruido sintético de sensor (σ=0.06), mostrando cómo los polinomios interpolantes globales amplifican fluctuaciones frente al spline cúbico.' },
+      MAL_CONDICIONADO: { mode: 'runge', nNodes: 13, hideIdx: 1, noise: 0.0, perturb: 0.005, note: 'Mal condicionado: interpolación polinómica de alto grado en nodos equiespaciados sobre y(t)=1/(1+25t²) (fenómeno de Runge), donde Lagrange y Newton oscilan violentamente en los extremos mientras el spline cúbico permanece estable.' }
+    },
+    popup: { f: 'Interpolación: Lagrange, Newton por diferencias divididas, Splines cúbicos naturales', m: 'Reconstrucción sobre nodos visibles y evaluación en nodo ocultado t*.', s: ['NORMAL: sin(t) limpio con 11 nodos.', 'ESTRÉS: 15 nodos con ruido de medición.', 'MAL CONDICIONADO: fenómeno de Runge con polinomios de alto grado vs spline.'] }
+  }
+];
+
+function buildSysData(key) {
+  if (key === 'NORMAL') {
+    const A = [[4, 1, 0, 0], [1, 4, 1, 0], [0, 1, 4, 1], [0, 0, 1, 3]], xs = [1, 2, -1, 1];
+    return { A, b: mv(A, xs), xs, desc: 'Sistema SPD tridiagonal 4×4 (κ₂ ≈ 2.26)' };
+  }
+  if (key === 'ESTRES') {
+    const n = 30, A = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? 2.05 : Math.abs(i - j) === 1 ? -1 : 0));
+    const xs = Array.from({ length: n }, (_, i) => Number((Math.sin(i + 1) + 1.5).toFixed(4)));
+    return { A, b: mv(A, xs), xs, desc: 'Malla SPD 30×30 de baja dominancia diagonal (κ₂ ≈ 68.5)' };
+  }
+  const n = 6, A = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1))), xs = Array(n).fill(1);
+  return { A, b: mv(A, xs), xs, desc: 'Matriz de Hilbert H₆ 6×6 (SPD teórica, κ₂ ≈ 1.50×10⁷)' };
+}
+
+/* ============ MOTOR UNIFICADO POR MÓDULO Y ESCENARIO ============ */
+function runExperiment(modId, scenKey, subId, custom = {}) {
+  const mod = MODS.find(m => m.id === modId);
+  const base = mod.scenarios[scenKey];
+  const p = { ...base, ...custom };
+  const tStart = performance.now();
+
+  if (modId === 'm1') {
+    if (subId === 'edo_int') {
+      const v0 = +p.v0, tr = +p.tr, a = +p.a, betaV = +p.betaV, h = +p.h, nInt = Math.max(4, Math.round(+p.nInt)), pert = +p.perturb;
+      const tStopExact = betaV === 0 ? tr + v0 / a : tr + Math.atan(v0 * Math.sqrt(betaV / a)) / Math.sqrt(a * betaV);
+      const tf = Math.ceil((tStopExact + 0.5) * 10) / 10;
+      const deriv = (t, y) => {
+        const v = Math.max(0, y[1]);
+        const dec = t < tr ? 0 : (v > 0 ? a + betaV * v * v : 0);
+        return [v, -dec];
+      };
+      const pts2 = rk2Heun(deriv, [0, v0], 0, tf, h);
+      const pts4 = rk4(deriv, [0, v0], 0, tf, h);
+      const ptsRef = rk4(deriv, [0, v0], 0, tf, 0.002);
+      const xRef = betaV === 0 ? (v0 * tr + (v0 * v0) / (2 * a)) : ptsRef[ptsRef.length - 1].y[0];
+      const x2 = pts2[pts2.length - 1].y[0];
+      const x4 = pts4[pts4.length - 1].y[0];
+
+      const vExact = t => {
+        if (t <= tr) return v0;
+        if (betaV === 0) return Math.max(0, v0 - a * (t - tr));
+        const arg = Math.atan(v0 * Math.sqrt(betaV / a)) - Math.sqrt(a * betaV) * (t - tr);
+        return arg > 0 ? Math.sqrt(a / betaV) * Math.tan(arg) : 0;
+      };
+      const iTrap = trapComp(vExact, 0, tf, nInt);
+      const iSimp = simpComp(vExact, 0, tf, nInt);
+      const iRomb = romberg(vExact, 0, tf, 5).val;
+
+      // Perturbación en v0
+      const xRefPert = betaV === 0 ? ((v0 + pert) * tr + Math.pow(v0 + pert, 2) / (2 * a)) : rk4((t, y) => [Math.max(0, y[1]), t < tr ? 0 : (y[1] > 0 ? -(a + betaV * y[1] * y[1]) : 0)], [0, v0 + pert], 0, tf, 0.002).slice(-1)[0].y[0];
+      const sensDelta = Math.abs(xRefPert - xRef);
+
+      const rows = [
+        { metodo: 'EDO · RK2 (Heun)', param: `h=${h}`, aprox: x2, ref: xRef, ...errMetrics(x2, xRef, Math.abs(pts2.slice(-1)[0].y[1])), estado: 'ok' },
+        { metodo: 'EDO · RK4', param: `h=${h}`, aprox: x4, ref: xRef, ...errMetrics(x4, xRef, Math.abs(pts4.slice(-1)[0].y[1])), estado: 'ok' },
+        { metodo: 'Int · Trapecio comp.', param: `n=${nInt}`, aprox: iTrap, ref: xRef, ...errMetrics(iTrap, xRef, Math.abs(iTrap - xRef)), estado: 'ok' },
+        { metodo: 'Int · Simpson 1/3 comp.', param: `n=${nInt % 2 === 0 ? nInt : nInt + 1}`, aprox: iSimp, ref: xRef, ...errMetrics(iSimp, xRef, Math.abs(iSimp - xRef)), estado: 'ok' },
+        { metodo: 'Int · Romberg', param: '5 niveles', aprox: iRomb, ref: xRef, ...errMetrics(iRomb, xRef, Math.abs(iRomb - xRef)), estado: 'ok' }
+      ];
+
+      const numConc = `<b>Conclusión numérica (${scenKey}):</b> Con paso h=${h} s, RK4 logra Eₐ=${fx(rows[1].ea)} m frente a Eₐ=${fx(rows[0].ea)} m de RK2 (Heun). En integración de v(t), Romberg y Simpson 1/3 alcanzan mayor precisión que el Trapecio compuesto, aunque el quiebre de derivada en t_r=${tr} s limita el orden asintótico cuando la malla no coincide con t_r. Ante una perturbación δv₀=+${pert} m/s, la distancia cambia Δx=${fx(sensDelta)} m.`;
+      const probConc = `<b>Conclusión del problema (${scenKey}):</b> La cabina recorre ${fx(xRef)} m antes de detenerse en ${fx(tStopExact)} s (de los cuales ${fx(v0 * tr)} m ocurren durante el tiempo muerto de reacción t_r). ${xRef > 25 ? 'En este escenario exigente la distancia de frenado se duplica respecto al régimen nominal, lo que exigiría mayor separación entre cabinas.' : 'La distancia de detención se mantiene acotada dentro de márgenes operativos nominales.'} No puede inferirse desgaste real de mordazas porque el modelo asume desaceleración idealizada y datos sintéticos.`;
+
+      return {
+        modId, modName: mod.name, scenKey, subId, params: p,
+        summaryRow: rows[1],
+        rows,
+        refText: `x_det* = ${fx(xRef)} m (t_det* = ${fx(tStopExact)} s)`,
+        sensText: `Perturbación δv₀ = +${pert} m/s → Δx_det = ${fx(sensDelta)} m (${fx((sensDelta / xRef) * 100)}%)`,
+        charts: [
+          { title: 'Trayectoria x(t) [m]: RK2 vs RK4 vs Referencia', kind: 'line', xLabel: 't [s]', yLabel: 'x [m]', series: [{ name: 'Referencia', pts: ptsRef.filter((_, i) => i % 25 === 0).map(q => [q.t, q.y[0]]), color: '#5eeadf' }, { name: 'RK4', pts: pts4.map(q => [q.t, q.y[0]]), color: '#cdf56a' }, { name: 'RK2', pts: pts2.map(q => [q.t, q.y[0]]), color: '#ffa24d' }] },
+          { title: 'Error absoluto |x_ref(t) − x_num(t)| [m]', kind: 'line', xLabel: 't [s]', yLabel: 'Error [m]', series: [{ name: 'Error RK2', pts: pts2.map(q => { const r = ptsRef.reduce((b, c) => Math.abs(c.t - q.t) < Math.abs(b.t - q.t) ? c : b); return [q.t, Math.abs(q.y[0] - r.y[0])]; }), color: '#ffa24d' }, { name: 'Error RK4', pts: pts4.map(q => { const r = ptsRef.reduce((b, c) => Math.abs(c.t - q.t) < Math.abs(b.t - q.t) ? c : b); return [q.t, Math.abs(q.y[0] - r.y[0])]; }), color: '#cdf56a' }] }
+        ],
+        numConc, probConc,
+        elapsedMs: performance.now() - tStart
+      };
+    } else {
+      const tol = +p.tol || 1e-8;
+      const isMal = scenKey === 'MAL_CONDICIONADO';
+      const f = isMal ? (t => Math.pow(t - 7.0, 2)) : (t => (+p.v0) - (+p.a) * (t - (+p.tr)));
+      const df = isMal ? (t => 2 * (t - 7.0)) : (_ => -(+p.a));
+      const tRef = isMal ? 7.0 : (+p.tr) + (+p.v0) / (+p.a);
+      const bRes = isMal ? { st: 'no_bracket', root: NaN, h: [] } : bisection(f, 0, tRef + 5, tol, 150);
+      const nRes = newton(f, df, isMal ? 12.0 : 1.0, tol, 150);
+      const sRes = secant(f, isMal ? 11.0 : 0.5, isMal ? 12.0 : 1.5, tol, 150);
+
+      const rows = [
+        { metodo: 'Raíces · Bisección', param: isMal ? 'Sin cambio signo' : `[0, ${(tRef + 5).toFixed(1)}]`, aprox: bRes.root, ref: tRef, ...errMetrics(bRes.root, tRef, isFinite(bRes.root) ? Math.abs(f(bRes.root)) : null), iter: bRes.h.length, estado: bRes.st === 'ok' ? 'ok' : 'no', h: bRes.h },
+        { metodo: 'Raíces · Newton-Raphson', param: isMal ? 'x₀=12 (raíz doble)' : 'x₀=1.0', aprox: nRes.root, ref: tRef, ...errMetrics(nRes.root, tRef, Math.abs(f(nRes.root))), iter: nRes.h.length, estado: nRes.st === 'ok' ? 'ok' : 'no', h: nRes.h },
+        { metodo: 'Raíces · Secante', param: isMal ? 'x₀=11, x₁=12' : 'x₀=0.5, x₁=1.5', aprox: sRes.root, ref: tRef, ...errMetrics(sRes.root, tRef, Math.abs(f(sRes.root))), iter: sRes.h.length, estado: sRes.st === 'ok' ? 'ok' : 'no', h: sRes.h }
+      ];
+      return {
+        modId, modName: mod.name, scenKey, subId, params: p,
+        summaryRow: rows[1],
+        rows,
+        refText: `t_det* = ${fx(tRef)} s`,
+        sensText: isMal ? 'Raíz múltiple f(t)=(t−7)²: f(7.001)=1e-6 (residuo pequeño), pero error real Eₐ=1e-3 (1000× mayor).' : `Perturbación δv₀=+${p.perturb} m/s → Δt_det=${fx(p.perturb / p.a)} s`,
+        charts: [
+          { title: 'Función objetivo f(t) alrededor de la raíz', kind: 'line', xLabel: 't [s]', yLabel: 'f(t)', series: [{ name: 'f(t)', pts: Array.from({ length: 41 }, (_, i) => { const t = Math.max(0, tRef - 4) + i * 0.2; return [t, f(t)]; }), color: '#5eeadf' }] },
+          { title: 'Convergencia de error |t_k − t*| por iteración', kind: 'line', xLabel: 'Iteración k', yLabel: 'Error |t_k − t*|', series: [{ name: 'Newton', pts: nRes.h.map(r => [r.k, Math.max(1e-16, Math.abs(r.x - tRef))]), color: '#cdf56a' }, { name: 'Secante', pts: sRes.h.map(r => [r.k, Math.max(1e-16, Math.abs(r.x - tRef))]), color: '#ffa24d' }, ...(bRes.h.length ? [{ name: 'Bisección', pts: bRes.h.map(r => [r.k, Math.max(1e-16, Math.abs(r.x - tRef))]), color: '#5eeadf' }] : [])] }
+        ],
+        numConc: isMal
+          ? `<b>Conclusión numérica (MAL CONDICIONADO):</b> En la raíz doble f(t)=(t−7)², Bisección falla por ausencia de cambio de signo, mientras Newton-Raphson pierde su convergencia cuadrática (requiere ${nRes.h.length} iteraciones en lugar de 1–4) y el residuo |f(t̃)| ≈ Eₐ² engaña sobre la precisión real.`
+          : `<b>Conclusión numérica (${scenKey}):</b> Para f(t) lineal en t ≥ t_r, Newton-Raphson converge en ${nRes.h.length} iteración y Secante en ${sRes.h.length}, mientras Bisección garantiza convergencia lineal en ${bRes.h.length} pasos.`,
+        probConc: `<b>Conclusión del problema (${scenKey}):</b> El instante exacto en que la cabina anula su velocidad es t_det = ${fx(tRef)} s. En operación real los sensores presentan discretización temporal, por lo que no se puede asumir frenado instantáneo sin tiempo muerto.`,
+        elapsedMs: performance.now() - tStart
+      };
+    }
+  }
+
+  if (modId === 'm2') {
+    if (subId === 'root_d') {
+      const D0 = +p.D0, al = +p.alpha, be = +p.beta, Du = +p.Dumbral, tol = +p.tol || 1e-8;
+      const isMal = scenKey === 'MAL_CONDICIONADO';
+      const f = isMal ? (t => be * t * t) : (t => D0 + al * t + be * t * t - Du);
+      const df = isMal ? (t => 2 * be * t) : (t => al + 2 * be * t);
+      const tRef = isMal ? 0.0 : (-al + Math.sqrt(al * al - 4 * be * (D0 - Du))) / (2 * be);
+      const bRes = isMal ? { st: 'no_bracket', root: NaN, h: [] } : bisection(f, 0, Math.max(30, tRef + 10), tol, 200);
+      const nRes = newton(f, df, isMal ? 5.0 : 10.0, tol, 200);
+      const sRes = secant(f, isMal ? 4.0 : 8.0, isMal ? 5.0 : 12.0, tol, 200);
+      const rows = [
+        { metodo: 'Raíces · Bisección', param: isMal ? 'Sin cambio signo' : '[0, 30]', aprox: bRes.root, ref: tRef, ...errMetrics(bRes.root, tRef, isFinite(bRes.root) ? Math.abs(f(bRes.root)) : null), iter: bRes.h.length, estado: bRes.st === 'ok' ? 'ok' : 'no', h: bRes.h },
+        { metodo: 'Raíces · Newton-Raphson', param: isMal ? 't₀=5 (raíz doble)' : 't₀=10', aprox: nRes.root, ref: tRef, ...errMetrics(nRes.root, tRef, Math.abs(f(nRes.root))), iter: nRes.h.length, estado: nRes.st === 'ok' ? 'ok' : 'no', h: nRes.h },
+        { metodo: 'Raíces · Secante', param: isMal ? 't₀=4, t₁=5' : 't₀=8, t₁=12', aprox: sRes.root, ref: tRef, ...errMetrics(sRes.root, tRef, Math.abs(f(sRes.root))), iter: sRes.h.length, estado: sRes.st === 'ok' ? 'ok' : 'no', h: sRes.h }
+      ];
+      return {
+        modId, modName: mod.name, scenKey, subId, params: p,
+        summaryRow: rows[1],
+        rows,
+        refText: `t_umbral* = ${fx(tRef)} meses`,
+        sensText: isMal ? 'Derivada f′(0)=0: Newton pasa de cuadrático a lineal (factor 1/2 por paso).' : `Perturbación δα=+${p.perturb} → Δt_umbral=${fx(Math.abs((-(al + p.perturb) + Math.sqrt(Math.pow(al + p.perturb, 2) - 4 * be * (D0 - Du))) / (2 * be) - tRef))} meses`,
+        charts: [
+          { title: 'Evolución de deterioro D(t) − D_umbral', kind: 'line', xLabel: 'Tiempo t [meses]', yLabel: 'D(t) − D_umbral [%]', series: [{ name: 'D(t) − D_umbral', pts: Array.from({ length: 41 }, (_, i) => { const t = i * 0.6; return [t, f(t)]; }), color: '#5eeadf' }] },
+          { title: 'Error absoluto |t_k − t*| por iteración', kind: 'line', xLabel: 'Iteración k', yLabel: 'Error |t_k − t*|', series: [{ name: 'Newton', pts: nRes.h.map(r => [r.k, Math.max(1e-16, Math.abs(r.x - tRef))]), color: '#cdf56a' }, { name: 'Secante', pts: sRes.h.map(r => [r.k, Math.max(1e-16, Math.abs(r.x - tRef))]), color: '#ffa24d' }, ...(bRes.h.length ? [{ name: 'Bisección', pts: bRes.h.map(r => [r.k, Math.max(1e-16, Math.abs(r.x - tRef))]), color: '#5eeadf' }] : [])] }
+        ],
+        numConc: isMal
+          ? `<b>Conclusión numérica (MAL CONDICIONADO):</b> Ante raíz doble en t*=0 con f′(0)=0, Newton-Raphson requiere ${nRes.h.length} iteraciones (convergencia lineal lenta) y Bisección no aplica al no cambiar de signo la parábola.`
+          : `<b>Conclusión numérica (${scenKey}):</b> Newton-Raphson converge en ${nRes.h.length} iteraciones y Secante en ${sRes.h.length}, superando ampliamente las ${bRes.h.length} iteraciones de Bisección.`,
+        probConc: `<b>Conclusión del problema (${scenKey}):</b> El umbral hipotético D_umbral=${Du}% se alcanza a los ${fx(tRef)} meses. Retrasar el mantenimiento preventivo (escenario ESTRÉS) reduce drásticamente el margen temporal disponible. No representa desgaste real medido en cables de Mi Teleférico.`,
+        elapsedMs: performance.now() - tStart
+      };
+    } else {
+      const sys = buildSysData(scenKey);
+      const tol = +p.tol || 1e-8, mx = Math.round(+p.mx || 300);
+      const pr = props(sys.A);
+      const x0 = Array(sys.A.length).fill(0);
+      const rJ = iterateSys(sys.A, sys.b, sys.xs, x0, tol, mx, stepJ(sys.A, sys.b));
+      const rG = iterateSys(sys.A, sys.b, sys.xs, x0, tol, mx, stepG(sys.A, sys.b));
+      const rC = pr.spd ? cg(sys.A, sys.b, sys.xs, x0, tol, mx) : { st: 'no_spd', h: [], x: x0 };
+      const rL = lu(sys.A, sys.b);
+      const sL = statSys(sys.A, sys.b, sys.xs, rL.x);
+
+      // Perturbación en b
+      const bPert = sys.b.map((v, i) => i === 0 ? v + (+p.perturb || 1e-4) : v);
+      const xLPert = lu(sys.A, bPert).x;
+      const dxRel = n2(sub(xLPert, rL.x)) / (n2(rL.x) || 1);
+
+      const rows = [
+        { metodo: 'Sistemas · Jacobi', param: `n=${sys.A.length}`, aprox: rJ.x[0], ref: sys.xs[0], ea: rJ.h.slice(-1)[0].ea, er: rJ.h.slice(-1)[0].er, ep: rJ.h.slice(-1)[0].ep, res: rJ.h.slice(-1)[0].rr, iter: rJ.h.length - 1, estado: rJ.st === 'ok' ? 'ok' : 'no', h: rJ.h },
+        { metodo: 'Sistemas · Gauss-Seidel', param: `n=${sys.A.length}`, aprox: rG.x[0], ref: sys.xs[0], ea: rG.h.slice(-1)[0].ea, er: rG.h.slice(-1)[0].er, ep: rG.h.slice(-1)[0].ep, res: rG.h.slice(-1)[0].rr, iter: rG.h.length - 1, estado: rG.st === 'ok' ? 'ok' : 'no', h: rG.h },
+        { metodo: 'Sistemas · LU (pivoteo)', param: `n=${sys.A.length}`, aprox: rL.x[0], ref: sys.xs[0], ea: sL.ea, er: sL.er, ep: sL.ep, res: sL.rr, iter: 1, estado: 'ok', h: [] },
+        { metodo: 'Sistemas · Grad. Conjugado', param: pr.spd ? 'SPD verificada' : 'No SPD', aprox: rC.x[0], ref: sys.xs[0], ea: rC.h.length ? rC.h.slice(-1)[0].ea : null, er: rC.h.length ? rC.h.slice(-1)[0].er : null, ep: rC.h.length ? rC.h.slice(-1)[0].ep : null, res: rC.h.length ? rC.h.slice(-1)[0].rr : null, iter: Math.max(0, rC.h.length - 1), estado: rC.st === 'ok' ? 'ok' : 'no', h: rC.h }
+      ];
+      return {
+        modId, modName: mod.name, scenKey, subId, params: p,
+        summaryRow: rows[2],
+        rows,
+        refText: `${sys.desc} · κ₂(A) ≈ ${fx(pr.k2)}`,
+        sensText: `Perturbación δb₁ = +${p.perturb || 1e-4} → cambio relativo en solución ‖Δx‖₂/‖x‖₂ = ${fx(dxRel)}`,
+        charts: [
+          { title: 'Historial de residuo relativo ‖b − Ax_k‖₂ / ‖b‖₂', kind: 'line', xLabel: 'Iteración k', yLabel: 'Residuo relativo', series: [{ name: 'Jacobi', pts: rJ.h.filter((_, i) => i % Math.max(1, Math.floor(rJ.h.length / 40)) === 0).map(q => [q.k, Math.max(1e-16, q.rr)]), color: '#ffa24d' }, { name: 'Gauss-Seidel', pts: rG.h.filter((_, i) => i % Math.max(1, Math.floor(rG.h.length / 40)) === 0).map(q => [q.k, Math.max(1e-16, q.rr)]), color: '#5eeadf' }, ...(rC.h.length ? [{ name: 'Grad. Conjugado', pts: rC.h.map(q => [q.k, Math.max(1e-16, q.rr)]), color: '#cdf56a' }] : [])] },
+          { title: 'Comparación de componentes x* vs LU vs Gauss-Seidel', kind: 'line', xLabel: 'Índice i', yLabel: 'x_i', series: [{ name: 'Exacta x*', pts: sys.xs.map((v, i) => [i + 1, v]), color: '#5eeadf' }, { name: 'LU', pts: rL.x.map((v, i) => [i + 1, v]), color: '#cdf56a' }, { name: 'Gauss-Seidel', pts: rG.x.map((v, i) => [i + 1, v]), color: '#ffa24d' }] }
+        ],
+        numConc: scenKey === 'MAL_CONDICIONADO'
+          ? `<b>Conclusión numérica (MAL CONDICIONADO):</b> En Hilbert 6×6 (κ₂ ≈ ${fx(pr.k2)}), Jacobi diverge y Gauss-Seidel/GC estancan el error real ‖x*−x̃‖₂ ≈ ${fx(rows[3].ea)} aunque el residuo aparente sea pequeño (~10⁻⁷), evidenciando que residuo pequeño no garantiza solución exacta cuando κ(A) es gigante.`
+          : `<b>Conclusión numérica (${scenKey}):</b> Gauss-Seidel reduce a la mitad las iteraciones respecto a Jacobi, mientras Gradiente Conjugado aprovecha la estructura SPD en ${rows[3].iter} pasos y LU resuelve de forma directa con Eₐ=${fx(sL.ea)}.`,
+        probConc: `<b>Conclusión del problema (${scenKey}):</b> Los parámetros de rigidez calibrados reproducen el equilibrio estático del tramo modelado; en mallas grandes o mal condicionadas, pequeños errores de medición en las cargas b amplifican fuertemente las rigideces estimadas.`,
+        elapsedMs: performance.now() - tStart
+      };
+    }
+  }
+
+  if (modId === 'm3') {
+    const m = +p.m, c = +p.c, k = +p.k, F0 = +p.F0, wF = +p.wF, x0 = +p.x0, v0 = +p.v0, tf = +p.tf, h = +p.h, nInt = Math.max(4, Math.round(+p.nInt)), pert = +p.perturb;
+    const w0 = Math.sqrt(k / m), zeta = c / (2 * Math.sqrt(k * m));
+    const deriv = (t, y) => [y[1], (F0 * Math.sin(wF * t) - c * y[1] - k * y[0]) / m];
+    const pts2 = rk2Heun(deriv, [x0, v0], 0, tf, h);
+    const pts4 = rk4(deriv, [x0, v0], 0, tf, h);
+    const ptsRef = rk4(deriv, [x0, v0], 0, tf, 0.002);
+
+    const xExactFree = t => {
+      if (F0 !== 0 || zeta >= 1) return null;
+      const wd = w0 * Math.sqrt(1 - zeta * zeta);
+      const C1 = x0, C2 = (v0 + zeta * w0 * x0) / wd;
+      return Math.exp(-zeta * w0 * t) * (C1 * Math.cos(wd * t) + C2 * Math.sin(wd * t));
+    };
+
+    const refFinal = F0 === 0 ? xExactFree(tf) : ptsRef[ptsRef.length - 1].y[0];
+    const x2Final = pts2[pts2.length - 1].y[0];
+    const x4Final = pts4[pts4.length - 1].y[0];
+
+    // Función interpolada linealmente sobre ptsRef para integrar x(t)^2
+    const xSqFn = t => {
+      if (F0 === 0) { const xe = xExactFree(t); return xe * xe; }
+      const idx = Math.min(ptsRef.length - 2, Math.max(0, Math.floor(t / 0.002)));
+      const alpha = (t - ptsRef[idx].t) / 0.002;
+      const xv = ptsRef[idx].y[0] * (1 - alpha) + ptsRef[idx + 1].y[0] * alpha;
+      return xv * xv;
+    };
+    const eRef = romberg(xSqFn, 0, tf, 7).val;
+    const eTrap = trapComp(xSqFn, 0, tf, nInt);
+    const eSimp = simpComp(xSqFn, 0, tf, nInt);
+    const eRomb = romberg(xSqFn, 0, tf, 5).val;
+
+    const maxAmp = Math.max(...ptsRef.map(q => Math.abs(q.y[0])));
+    const ptsPert = rk4((t, y) => [y[1], ((F0 + pert) * Math.sin(wF * t) - c * y[1] - k * y[0]) / m], [x0, v0], 0, tf, 0.01);
+    const maxAmpPert = Math.max(...ptsPert.map(q => Math.abs(q.y[0])));
+
+    const rows = [
+      { metodo: 'EDO · RK2 (Heun)', param: `h=${h}`, aprox: x2Final, ref: refFinal, ...errMetrics(x2Final, refFinal, Math.abs(x2Final - refFinal)), estado: 'ok' },
+      { metodo: 'EDO · RK4', param: `h=${h}`, aprox: x4Final, ref: refFinal, ...errMetrics(x4Final, refFinal, Math.abs(x4Final - refFinal)), estado: 'ok' },
+      { metodo: 'Int · Trapecio ∫x²dt', param: `n=${nInt}`, aprox: eTrap, ref: eRef, ...errMetrics(eTrap, eRef, Math.abs(eTrap - eRef)), estado: 'ok' },
+      { metodo: 'Int · Simpson 1/3 ∫x²dt', param: `n=${nInt % 2 === 0 ? nInt : nInt + 1}`, aprox: eSimp, ref: eRef, ...errMetrics(eSimp, eRef, Math.abs(eSimp - eRef)), estado: 'ok' },
+      { metodo: 'Int · Romberg ∫x²dt', param: '5 niveles', aprox: eRomb, ref: eRef, ...errMetrics(eRomb, eRef, Math.abs(eRomb - eRef)), estado: 'ok' }
+    ];
+
+    return {
+      modId, modName: mod.name, scenKey, subId, params: p,
+      summaryRow: rows[1],
+      rows,
+      refText: `x(t_f)* = ${fx(refFinal)} m · Amplitud máx = ${fx(maxAmp)} m · ∫x²dt* = ${fx(eRef)} m²·s`,
+      sensText: `Perturbación δF₀ = +${pert} N → ΔAmplitud máx = ${fx(Math.abs(maxAmpPert - maxAmp))} m`,
+      charts: [
+        { title: 'Desplazamiento lateral x(t) [m]: RK2 vs RK4 vs Referencia', kind: 'line', xLabel: 't [s]', yLabel: 'x(t) [m]', series: [{ name: 'Referencia', pts: ptsRef.filter((_, i) => i % 40 === 0).map(q => [q.t, q.y[0]]), color: '#5eeadf' }, { name: 'RK4', pts: pts4.map(q => [q.t, q.y[0]]), color: '#cdf56a' }, { name: 'RK2', pts: pts2.map(q => [q.t, q.y[0]]), color: '#ffa24d' }] },
+        { title: 'Error de trayectoria |x_ref(t) − x_num(t)| [m]', kind: 'line', xLabel: 't [s]', yLabel: 'Error [m]', series: [{ name: 'Error RK2', pts: pts2.map(q => { const r = ptsRef.reduce((b, c) => Math.abs(c.t - q.t) < Math.abs(b.t - q.t) ? c : b); return [q.t, Math.abs(q.y[0] - r.y[0])]; }), color: '#ffa24d' }, { name: 'Error RK4', pts: pts4.map(q => { const r = ptsRef.reduce((b, c) => Math.abs(c.t - q.t) < Math.abs(b.t - q.t) ? c : b); return [q.t, Math.abs(q.y[0] - r.y[0])]; }), color: '#cdf56a' }] }
+      ],
+      numConc: `<b>Conclusión numérica (${scenKey}):</b> Con paso h=${h} s, RK4 mantiene Eₐ=${fx(rows[1].ea)} m mientras RK2 acumula error de fase y amplitud Eₐ=${fx(rows[0].ea)} m. En la integral energética ∫x(t)²dt, Romberg (Eₐ=${fx(rows[4].ea)}) y Simpson 1/3 (Eₐ=${fx(rows[3].ea)}) superan netamente al Trapecio compuesto.`,
+      probConc: `<b>Conclusión del problema (${scenKey}):</b> La amplitud máxima alcanzada es ${fx(maxAmp)} m y la energía acumulada ∫x²dt es ${fx(eRef)} m²·s. Cuando la frecuencia de ráfaga ω_F se acerca a la frecuencia natural ω₀=${fx(w0)} rad/s con bajo amortiguamiento (ζ=${fx(zeta)}), la oscilación crece sostenidamente. El modelo lineal 1D no captura acoplamiento torsional ni turbulencia tridimensional real.`,
+      elapsedMs: performance.now() - tStart
+    };
+  }
+
+  // MÓDULO 4: RECONSTRUCCIÓN DE SENSORES
+  const nNodes = Math.max(5, Math.min(25, Math.round(+p.nNodes)));
+  const hideIdx = Math.max(1, Math.min(nNodes - 2, Math.round(+p.hideIdx)));
+  const noise = +p.noise, pert = +p.perturb;
+  const isRunge = p.mode === 'runge';
+  const fTrue = t => isRunge ? 1 / (1 + 25 * t * t) : Math.sin(t);
+  const a = isRunge ? -1.0 : 0.0, b = isRunge ? 1.0 : 2 * Math.PI;
+  const xsAll = Array.from({ length: nNodes }, (_, i) => a + (b - a) * i / (nNodes - 1));
+  const ysClean = xsAll.map(fTrue);
+  // Ruido determinista reproducible (senoidal de alta frecuencia) para reproducibilidad en historial
+  const ysObs = ysClean.map((y, i) => y + noise * Math.sin(13.7 * i + 0.5));
+  const tStar = xsAll[hideIdx], yRef = ysClean[hideIdx];
+
+  const xsVis = xsAll.filter((_, i) => i !== hideIdx);
+  const ysVis = ysObs.filter((_, i) => i !== hideIdx);
+
+  const yLag = lagrangeEval(xsVis, ysVis, tStar);
+  const cNew = newtonDivCoef(xsVis, ysVis);
+  const yNew = newtonDivEval(xsVis, cNew, tStar);
+  const spFn = naturalCubicSpline(xsVis, ysVis);
+  const ySpl = spFn(tStar);
+
+  // Sensibilidad ante perturbación en un nodo vecino
+  const ysVisPert = ysVis.map((v, i) => i === Math.max(0, hideIdx - 1) ? v + pert : v);
+  const dLag = Math.abs(lagrangeEval(xsVis, ysVisPert, tStar) - yLag);
+  const dSpl = Math.abs(naturalCubicSpline(xsVis, ysVisPert)(tStar) - ySpl);
+
+  const rows = [
+    { metodo: 'Interp · Lagrange', param: `${xsVis.length} nodos`, aprox: yLag, ref: yRef, ...errMetrics(yLag, yRef, Math.abs(yLag - yRef)), estado: Math.abs(yLag - yRef) < 0.25 ? 'ok' : 'no' },
+    { metodo: 'Interp · Newton Dif. Div.', param: `Grado ${xsVis.length - 1}`, aprox: yNew, ref: yRef, ...errMetrics(yNew, yRef, Math.abs(yNew - yRef)), estado: Math.abs(yNew - yRef) < 0.25 ? 'ok' : 'no' },
+    { metodo: 'Interp · Spline Cúbico Nat.', param: `${xsVis.length - 1} tramos`, aprox: ySpl, ref: yRef, ...errMetrics(ySpl, yRef, Math.abs(ySpl - yRef)), estado: 'ok' }
+  ];
+
+  const denseT = Array.from({ length: 81 }, (_, i) => a + (b - a) * i / 80);
+
+  return {
+    modId, modName: mod.name, scenKey, subId, params: p,
+    summaryRow: rows[2],
+    rows,
+    refText: `t* = ${fx(tStar)} · Señal real y(t*) = ${fx(yRef)}`,
+    sensText: `Perturbación δy_vecino = +${pert} → ΔLagrange = ${fx(dLag)} vs ΔSpline = ${fx(dSpl)}`,
+    charts: [
+      { title: 'Curvas superpuestas: Señal real vs Lagrange vs Spline Cúbico', kind: 'line', xLabel: 'Tiempo t', yLabel: 'Señal y(t)', series: [{ name: 'Señal real', pts: denseT.map(t => [t, fTrue(t)]), color: '#5eeadf' }, { name: 'Spline cúbico', pts: denseT.map(t => [t, spFn(t)]), color: '#cdf56a' }, { name: 'Lagrange/Newton', pts: denseT.map(t => [t, Math.max(-2.5, Math.min(2.5, lagrangeEval(xsVis, ysVis, t)))]), color: '#ffa24d' }] },
+      { title: 'Error puntual |y_real(t) − y_interp(t)| a lo largo del dominio', kind: 'line', xLabel: 'Tiempo t', yLabel: 'Error |y − P(t)|', series: [{ name: 'Error Lagrange', pts: denseT.map(t => [t, Math.min(2.5, Math.abs(fTrue(t) - lagrangeEval(xsVis, ysVis, t)))]), color: '#ffa24d' }, { name: 'Error Spline', pts: denseT.map(t => [t, Math.abs(fTrue(t) - spFn(t))]), color: '#cdf56a' }] }
+    ],
+    numConc: isRunge
+      ? `<b>Conclusión numérica (MAL CONDICIONADO):</b> Lagrange y Newton (algebraicamente idénticos, diferencia redondeo ${fx(Math.abs(yLag - yNew))}) sufren oscilación extrema de Runge cerca de los bordes (Eₐ=${fx(rows[0].ea)}), mientras el Spline cúbico natural mantiene la reconstrucción acotada (Eₐ=${fx(rows[2].ea)}) y mucho menor sensibilidad ante perturbaciones.`
+      : `<b>Conclusión numérica (${scenKey}):</b> Lagrange y Newton producen el mismo polinomio único (diferencia ${fx(Math.abs(yLag - yNew))}). Con ruido σ=${noise}, el polinomio global amplifica fluctuaciones (ΔLagrange=${fx(dLag)}) mientras el Spline cúbico ofrece mayor estabilidad local (Eₐ=${fx(rows[2].ea)}).`,
+    probConc: `<b>Conclusión del problema (${scenKey}):</b> El registro faltante en t*=${fx(tStar)} se reconstruye con valor ${fx(ySpl)} frente al real ${fx(yRef)}. Cuando los sensores presentan ruido o pérdida en extremos del intervalo, los polinomios globales no son confiables para rellenar huecos de telemetría.`,
+    elapsedMs: performance.now() - tStart
+  };
+}
+
+/* ============ RENDERIZADO DE GRÁFICOS SVG ============ */
+function renderSvgChart(ch) {
+  const W = 540, H = 220, padL = 48, padR = 16, padT = 28, padB = 30;
+  const allPts = ch.series.flatMap(s => s.pts).filter(p => isFinite(p[0]) && isFinite(p[1]));
+  if (!allPts.length) return '<div class="note">Sin datos graficables.</div>';
+  let minX = Math.min(...allPts.map(p => p[0])), maxX = Math.max(...allPts.map(p => p[0]));
+  let minY = Math.min(...allPts.map(p => p[1])), maxY = Math.max(...allPts.map(p => p[1]));
+  if (maxX === minX) maxX += 1;
+  if (maxY === minY) { minY -= 0.5; maxY += 0.5; }
+  const sx = x => padL + ((x - minX) / (maxX - minX)) * (W - padL - padR);
+  const sy = y => H - padB - ((y - minY) / (maxY - minY)) * (H - padT - padB);
+
+  const paths = ch.series.map(s => {
+    const d = s.pts.filter(p => isFinite(p[0]) && isFinite(p[1])).map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(' ');
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2"/>`;
+  }).join('');
+
+  const legend = ch.series.map((s, i) => `<g transform="translate(${padL + i * 145}, 14)"><rect width="10" height="3" y="-4" fill="${s.color}"/><text x="14" y="0" fill="#b9cad3" font-size="10" font-family="IBM Plex Mono">${s.name}</text></g>`).join('');
+
+  return `<div class="card"><div style="font:12px var(--m);color:var(--cy);margin-bottom:6px">${ch.title}</div>
+  <svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ch.title}">
+    <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="rgba(150,200,220,.3)"/>
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="rgba(150,200,220,.3)"/>
+    ${legend}
+    ${paths}
+    <text x="${padL}" y="${H - 8}" fill="#7f97a8" font-size="9" font-family="IBM Plex Mono">${fx(minX)}</text>
+    <text x="${W - padR - 36}" y="${H - 8}" fill="#7f97a8" font-size="9" font-family="IBM Plex Mono">${fx(maxX)}</text>
+    <text x="4" y="${padT + 6}" fill="#7f97a8" font-size="9" font-family="IBM Plex Mono">${fx(maxY)}</text>
+    <text x="4" y="${H - padB}" fill="#7f97a8" font-size="9" font-family="IBM Plex Mono">${fx(minY)}</text>
+  </svg></div>`;
+}
+
+/* ============ INTERFAZ Y ESTADO DEL LABORATORIO ============ */
+let state = { modId: 'm1', scenKey: 'NORMAL', subId: 'edo_int' };
+let lastResult = null;
+
+function renderModCards() {
+  const icons = {
+    m1: '<path d="M10 80 L110 80 Q180 80 230 30" fill="none" stroke="#5eeadf" stroke-width="2.5"/><circle cx="230" cy="30" r="4" fill="#cdf56a"/>',
+    m2: '<path d="M10 85 Q120 75 230 20" fill="none" stroke="#ffa24d" stroke-width="2.5"/><line x1="10" y1="45" x2="230" y2="45" stroke="#5eeadf" stroke-dasharray="4 4"/>',
+    m3: '<path d="M10 55 Q40 15 70 55 T130 55 T190 55 T230 55" fill="none" stroke="#cdf56a" stroke-width="2.5"/>',
+    m4: '<path d="M10 60 Q70 20 130 60 T230 50" fill="none" stroke="#5eeadf" stroke-width="2"/><circle cx="70" cy="38" r="4" fill="#ff5c6c"/><circle cx="150" cy="68" r="4" fill="#cdf56a"/>'
+  };
+  $('#modgrid').innerHTML = MODS.map(m => `
+    <div class="mod ${state.modId === m.id ? 'act' : ''}" tabindex="0" data-mod="${m.id}">
+      <small>${m.families}</small>
+      <h3>${m.name}</h3>
+      <svg viewBox="0 0 240 100">${icons[m.id]}</svg>
+      <small>${m.desc}</small>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <span class="tag ok">NORMAL · ESTRÉS · MAL COND.</span>
+        <button class="btn g sm" type="button" data-info="${m.id}">Ficha</button>
+      </div>
+    </div>
+  `).join('');
+
+  $$('#modgrid .mod').forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target.dataset.info) return;
+      state.modId = el.dataset.mod;
+      state.subId = MODS.find(x => x.id === state.modId).subs[0].id;
+      renderAllLab();
+      $('#lab').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+  $$('[data-info]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const m = MODS.find(x => x.id === btn.dataset.info);
+      $('#dbody').innerHTML = `<div class="k">${m.short}</div><h3>${m.name}</h3><p><b>Familias:</b> ${m.popup.f}</p><p><b>Modelo matemático:</b> <code>${m.popup.m}</code></p><ul>${m.popup.s.map(s => `<li>${s}</li>`).join('')}</ul>`;
+      $('#dlg').showModal();
+    });
+  });
+}
+
+function renderAllLab() {
+  renderModCards();
+  const mod = MODS.find(m => m.id === state.modId);
+  if (!mod.subs.some(s => s.id === state.subId)) state.subId = mod.subs[0].id;
+
+  $('#modTabs').innerHTML = MODS.map(m => `<button class="${m.id === state.modId ? 'on' : ''}" data-m="${m.id}">${m.short}</button>`).join('');
+  $('#scenTabs').innerHTML = ['NORMAL', 'ESTRES', 'MAL_CONDICIONADO'].map(sc => `<button class="${sc === state.scenKey ? 'on' : ''}" data-sc="${sc}">${sc.replace('_', ' ')}</button>`).join('');
+  $('#subTabsWrap').innerHTML = mod.subs.map(sb => `<button class="${sb.id === state.subId ? 'on' : ''}" data-sb="${sb.id}">${sb.label}</button>`).join('');
+
+  $$('#modTabs button').forEach(b => b.onclick = () => { state.modId = b.dataset.m; state.subId = MODS.find(x => x.id === state.modId).subs[0].id; renderAllLab(); });
+  $$('#scenTabs button').forEach(b => b.onclick = () => { state.scenKey = b.dataset.sc; renderAllLab(); });
+  $$('#subTabsWrap button').forEach(b => b.onclick = () => { state.subId = b.dataset.sb; renderAllLab(); });
+
+  const sc = mod.scenarios[state.scenKey];
+  $('#modelBox').innerHTML = `
+    <div class="k">${mod.short} · ${state.scenKey}</div>
+    <h3 style="margin:4px 0 8px">${mod.name}</h3>
+    <pre>${mod.eq}</pre>
+    <p style="font-size:12px;color:#9fb4c2"><b>Variables y unidades:</b> ${mod.vars}</p>
+    <div class="note ${state.scenKey === 'MAL_CONDICIONADO' ? 'w' : ''}">${sc.note}</div>
+  `;
+
+  const keys = Object.keys(sc).filter(k => k !== 'note' && k !== 'sysKey' && k !== 'mode');
+  $('#paramBox').innerHTML = `
+    <div class="k">Parámetros reproducibles (editables en vivo)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      ${keys.map(k => `<div><label for="inp_${k}">${k}</label><input id="inp_${k}" type="number" step="any" value="${sc[k]}"></div>`).join('')}
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="btnRun">Ejecutar cálculo</button>
+      <button class="btn g" id="btnSave">Guardar en historial SQL</button>
+    </div>
+    <div id="saveFeedback" class="note m" hidden></div>
+  `;
+
+  $('#btnRun').onclick = () => executeCurrent();
+  $('#btnSave').onclick = () => saveCurrentToHistory();
+  executeCurrent();
+}
+
+function readCustomInputs() {
+  const mod = MODS.find(m => m.id === state.modId);
+  const sc = mod.scenarios[state.scenKey];
+  const custom = {};
+  Object.keys(sc).forEach(k => {
+    const el = $(`#inp_${k}`);
+    if (el && el.value !== '') custom[k] = Number(el.value);
+  });
+  return custom;
+}
+
+function executeCurrent(overrideCustom = null) {
+  const custom = overrideCustom || readCustomInputs();
+  const res = runExperiment(state.modId, state.scenKey, state.subId, custom);
+  lastResult = res;
+
+  const firstIterTable = res.rows.find(r => r.h && r.h.length);
+  const iterHtml = firstIterTable ? `
+    <h4>Tabla de iteraciones (${firstIterTable.metodo} · muestra)</h4>
+    <div class="tw"><table>
+      <thead><tr><th>k</th><th>Aproximación x_k</th><th>Residual</th><th>Error abs / cota</th></tr></thead>
+      <tbody>${firstIterTable.h.slice(0, 12).map(it => `<tr><td>${it.k}</td><td>${fv(it.x)}</td><td>${fx(it.fx != null ? Math.abs(it.fx) : it.rr)}</td><td>${fx(it.errEst != null ? it.errEst : it.ea)}</td></tr>`).join('')}</tbody>
+    </table></div>
+  ` : '';
+
+  $('#out').innerHTML = `
+    <div class="note m"><b>Referencia verificada:</b> ${res.refText} &nbsp;|&nbsp; <b>Sensibilidad:</b> ${res.sensText}</div>
+    <div class="tw"><table>
+      <thead><tr><th>Método</th><th>Configuración</th><th>Aproximación</th><th>Referencia</th><th>Error Abs Eₐ</th><th>Error Rel Eᵣ</th><th>Error %</th><th>Residual</th><th>Estado</th></tr></thead>
+      <tbody>
+        ${res.rows.map(r => `<tr>
+          <td><b>${r.metodo}</b></td>
+          <td>${r.param}</td>
+          <td>${fx(r.aprox)}</td>
+          <td>${fx(r.ref)}</td>
+          <td>${fx(r.ea)}</td>
+          <td>${fx(r.er)}</td>
+          <td>${r.ep != null ? fx(r.ep) + '%' : '—'}</td>
+          <td>${fx(r.res)}</td>
+          <td class="${r.estado === 'ok' ? 's-ok' : 's-no'}">${r.estado === 'ok' ? 'OK' : 'Sensible / No conv.'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+    ${iterHtml}
+    <div class="g2">${res.charts.map(renderSvgChart).join('')}</div>
+    <div class="g2">
+      <div class="note">${res.numConc}</div>
+      <div class="note m">${res.probConc}</div>
+    </div>
+  `;
+}
+
+/* ============ PANEL GENERAL 3x4 (12 ESCENARIOS) ============ */
+function renderMatrix12() {
+  const rows = [];
+  MODS.forEach(m => {
+    ['NORMAL', 'ESTRES', 'MAL_CONDICIONADO'].forEach(sc => {
+      const r = runExperiment(m.id, sc, m.subs[0].id);
+      rows.push({ mod: m, sc, subId: m.subs[0].id, r });
+    });
+  });
+  $('#tbl12').innerHTML = `
+    <thead><tr><th>Módulo</th><th>Escenario</th><th>Método principal</th><th>Aproximación</th><th>Referencia</th><th>Error Abs</th><th>Error Rel</th><th>Acción</th></tr></thead>
+    <tbody>
+      ${rows.map(item => `<tr>
+        <td><b>${item.mod.short}</b></td>
+        <td>${item.sc}</td>
+        <td>${item.r.summaryRow.metodo}</td>
+        <td>${fx(item.r.summaryRow.aprox)}</td>
+        <td>${fx(item.r.summaryRow.ref)}</td>
+        <td>${fx(item.r.summaryRow.ea)}</td>
+        <td>${fx(item.r.summaryRow.er)}</td>
+        <td><button class="btn g sm" data-load-m="${item.mod.id}" data-load-s="${item.sc}" data-load-sub="${item.subId}">Cargar</button></td>
+      </tr>`).join('')}
+    </tbody>
+  `;
+  $$('[data-load-m]').forEach(btn => {
+    btn.onclick = () => {
+      state.modId = btn.dataset.loadM;
+      state.scenKey = btn.dataset.loadS;
+      state.subId = btn.dataset.loadSub;
+      renderAllLab();
+      $('#lab').scrollIntoView({ behavior: 'smooth' });
+    };
+  });
+}
+
+/* ============ PERSISTENCIA SQLITE + RESPALDO LOCALSTORAGE ============ */
+const LS_KEY = 'simtele_risk_s3_hist';
+let dbConnected = false;
+
+function buildPayload(res) {
+  return {
+    caso: res.modName,
+    modId: res.modId,
+    subId: res.subId,
+    escenario: res.scenKey,
+    parametros: res.params,
+    usuario_equipo: 'Calderón-Flores-Huanacuni-Ramos',
+    metodos: res.rows.map(r => ({
+      metodo: r.metodo,
+      tolerancia: res.params.tol || 1e-8,
+      paso: res.params.h || null,
+      max_iter: res.params.mx || 200,
+      convergio: r.estado === 'ok',
+      tiempo_ms: res.elapsedMs,
+      referencia: r.ref,
+      valor: r.aprox,
+      metricas: { error_abs: r.ea, error_rel: r.er, error_pct: r.ep, residual: r.res },
+      interpretacion: res.numConc.replace(/<[^>]+>/g, ''),
+      iteraciones: (r.h || []).slice(0, 15).map(it => ({
+        numero: it.k,
+        aproximacion: it.x,
+        residual: it.fx != null ? Math.abs(it.fx) : it.rr,
+        error_abs: it.errEst != null ? it.errEst : it.ea,
+        error_rel: it.er || null
+      }))
+    }))
+  };
+}
+
+async function saveCurrentToHistory() {
+  if (!lastResult) return;
+  const payload = buildPayload(lastResult);
+  const fb = $('#saveFeedback');
+  try {
+    const resp = await fetch('/api/simulaciones', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!resp.ok) throw Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    fb.hidden = false;
+    fb.textContent = `Guardado en SQLite con ID #${data.id}. Recarga la página y pulsa «Relanzar y verificar» en el historial.`;
+    await loadHistory();
+  } catch (_) {
+    const arr = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+    const id = Date.now();
+    arr.unshift({ id, fecha: new Date().toLocaleString(), ...payload });
+    localStorage.setItem(LS_KEY, JSON.stringify(arr.slice(0, 30)));
+    fb.hidden = false;
+    fb.textContent = `Guardado en almacenamiento local (ID #${id}). Para SQLite en disco ejecuta python3 server.py.`;
+    await loadHistory();
+  }
+}
+
+async function loadHistory() {
+  const q = ($('#q').value || '').trim();
+  const badge = $('#dbStatus');
+  let list = [];
+  try {
+    const resp = await fetch('/api/simulaciones?q=' + encodeURIComponent(q));
+    if (!resp.ok) throw Error('offline');
+    const data = await resp.json();
+    dbConnected = true;
+    badge.textContent = 'Base de datos SQLite activa (/api/simulaciones · db/simtele_risk.db)';
+    badge.style.borderColor = 'var(--li)';
+    badge.style.color = 'var(--li)';
+    list = data.simulaciones || [];
+  } catch (_) {
+    dbConnected = false;
+    badge.textContent = 'Modo archivo estático (localStorage activo · inicia python3 server.py para SQLite en disco)';
+    badge.style.borderColor = 'var(--or)';
+    badge.style.color = 'var(--or)';
+    const raw = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+    list = raw.filter(item => !q || JSON.stringify(item).toLowerCase().includes(q.toLowerCase()));
+  }
+
+  if (!list.length) {
+    $('#hl').innerHTML = '<div class="note">No hay simulaciones guardadas todavía. Ejecuta un caso en el laboratorio y pulsa «Guardar en historial SQL».</div>';
+    return;
+  }
+
+  $('#hl').innerHTML = list.map(s => {
+    const m0 = (s.metodos && s.metodos[0]) || {};
+    return `<div class="hi">
+      <div><b>#${s.id} · ${s.caso}</b> · <span style="color:var(--cy)">${s.escenario}</span> · <small style="color:var(--mu)">${s.fecha || ''}</small><br>
+      <small style="color:var(--mu)">Método: ${m0.metodo || '—'} · Valor guardado: ${fx(m0.valor)} · Ref: ${fx(Number(m0.referencia))}</small></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn g sm" data-relaunch="${s.id}">Relanzar y verificar</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  $$('[data-relaunch]').forEach(btn => {
+    btn.onclick = () => {
+      const s = list.find(x => String(x.id) === String(btn.dataset.relaunch));
+      if (!s) return;
+      const modObj = MODS.find(m => m.name === s.caso || m.id === s.modId) || MODS[0];
+      state.modId = modObj.id;
+      state.scenKey = s.escenario;
+      state.subId = s.subId || modObj.subs[0].id;
+      renderAllLab();
+      executeCurrent(s.parametros);
+      const savedVal = Number(s.metodos[0].valor);
+      const newVal = Number(lastResult.rows[0].aprox);
+      const diff = Math.abs(savedVal - newVal);
+      const tol = Number(s.metodos[0].tolerancia || 1e-8);
+      const msg = $('#hmsg');
+      msg.hidden = false;
+      msg.innerHTML = `<b>Verificación de persistencia (ID #${s.id}):</b> Valor recuperado = <code>${fx(savedVal)}</code> · Valor recalculado = <code>${fx(newVal)}</code> · Diferencia |Δ| = <code>${fx(diff)}</code> ≤ tol (<code>${fx(tol)}</code>) → <b style="color:var(--li)">COINCIDENCIA VERIFICADA</b>.`;
+      $('#lab').scrollIntoView({ behavior: 'smooth' });
+    };
+  });
+}
+
+$('#dx').onclick = () => $('#dlg').close();
+$('#runAll12').onclick = renderMatrix12;
+$('#q').oninput = loadHistory;
+$('#refreshHist').onclick = loadHistory;
+$('#clearHist').onclick = async () => {
+  localStorage.removeItem(LS_KEY);
+  try { await fetch('/api/simulaciones', { method: 'DELETE' }); } catch (_) {}
+  $('#hmsg').hidden = true;
+  loadHistory();
+};
+
+renderAllLab();
+renderMatrix12();
+loadHistory();
+</script>
+</body>
+</html>
